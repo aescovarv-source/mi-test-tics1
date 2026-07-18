@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Estudio Avanzado - TICS</title>
+    <style>
+        :root {
+            --bg-principal: #0f172a;
+            --bg-tarjeta: #1e293b;
+            --texto: #f8fafc;
+            --texto-secundario: #94a3b8;
+            --primario: #3b82f6;
+            --exito: #10b981;
+            --error: #ef4444;
+            --borde: #334155;
+            --advertencia: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e1b4b, #1e293b);
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: #60a5fa;
+            margin-bottom: 5px;
+        }
+
+        .contenedor {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .contenedor {
+                grid-template-columns: 420px 1fr;
+            }
+        }
+
+        /* Formulario Avanzado */
+        .panel-formulario {
+            background-color: var(--bg-tarjeta);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .panel-formulario h2 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            color: var(--primario);
+        }
+
+        .grupo-campo {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+        }
+
+        .grupo-campo select, .grupo-campo textarea, .grupo-campo input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-principal);
+            border: 1px solid var(--borde);
+            border-radius: 6px;
+            color: var(--texto);
+            font-size: 0.9rem;
+        }
+
+        .grupo-campo input:focus, .grupo-campo textarea:focus, .grupo-campo select:focus {
+            outline: none;
+            border-color: var(--primario);
+        }
+
+        .fila-enunciado {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .fila-enunciado textarea {
+            flex: 1;
+        }
+        .btn-verificar {
+            background-color: #334155;
+            color: #60a5fa;
+            border: 1px solid var(--borde);
+            padding: 12px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: auto;
+            white-space: nowrap;
+            height: 58px;
+        }
+        .btn-verificar:hover { background-color: #475569; }
+
+        #msg-duplicado {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .contenedor-opciones-dinamicas {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding-right: 5px;
+            display: block;
+        }
+
+        .opcion-input-wrapper {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .btn-mini-eliminar {
+            background-color: #3b4252;
+            color: var(--error);
+            border: 1px solid var(--borde);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: auto;
+        }
+        .btn-mini-eliminar:hover { background-color: #4c566a; }
+
+        .btn-accion-secundaria {
+            display: block;
+            background-color: #334155;
+            color: #e2e8f0;
+            padding: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .btn-accion-secundaria:hover { background-color: #475569; }
+
+        .btn-guardar-principal {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primario);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+        .btn-guardar-principal:hover { background-color: #2563eb; }
+
+        /* Estilos Carga Masiva */
+        .seccion-masiva {
+            border-top: 2px dashed var(--borde);
+            padding-top: 20px;
+            margin-top: 10px;
+        }
+        .btn-masivo {
+            background-color: var(--exito);
+            color: #0f172a;
+        }
+        .btn-masivo:hover { background-color: #059669; color: white; }
+
+        /* Materias */
+        .panel-materias {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .materia-card {
+            background-color: var(--bg-tarjeta);
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            overflow: hidden;
+        }
+
+        .materia-header {
+            background-color: #1e293b;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--borde);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .materia-titulo h3 { font-size: 1.1rem; color: #f1f5f9; }
+        .materia-titulo span { font-size: 0.8rem; color: var(--texto-secundario); display: block; }
+
+        .header-derecha { display: flex; align-items: center; gap: 10px; }
+
+        .btn-test-materia {
+            background-color: var(--advertencia);
+            color: #0f172a;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            width: auto;
+        }
+        .btn-test-materia:hover { background-color: #d97706; }
+
+        .contador-preguntas {
+            background-color: #334155;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .materia-contenido {
+            padding: 20px;
+            display: none;
+            background-color: #111827;
+        }
+
+        .materia-contenido.activo { display: block; }
+
+        .pregunta-item {
+            background-color: var(--bg-tarjeta);
+            border-left: 4px solid var(--primario);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .respuesta-lista {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            padding-left: 10px;
+        }
+        .correcta { color: var(--exito); font-weight: bold; }
+        .incorrecta { color: var(--texto-secundario); opacity: 0.7; }
+
+        .btn-eliminar {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: none; border: none; color: var(--error);
+            cursor: pointer; width: auto; font-size: 0.85rem;
+        }
+        .btn-eliminar:hover { text-decoration: underline; }
+
+        .sin-preguntas { color: var(--texto-secundario); text-align: center; font-style: italic; }
+
+        /* Modal del Test */
+        .modal-test {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(5px);
+            justify-content: center; align-items: center;
+            z-index: 1000; padding: 20px;
+        }
+
+        .modal-contenido {
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            padding: 30px; border-radius: 12px;
+            max-width: 650px; width: 100%;
+            position: relative;
+        }
+
+        .modal-header {
+            margin-bottom: 20px; border-bottom: 1px solid var(--borde); padding-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h4 { color: var(--advertencia); }
+
+        .test-pregunta { font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; }
+
+        .opciones-container {
+            display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;
+        }
+
+        .opcion-btn {
+            background-color: var(--bg-principal);
+            border: 1px solid var(--borde);
+            color: var(--texto);
+            padding: 14px; text-align: left;
+            border-radius: 8px; cursor: pointer;
+            font-size: 1rem; transition: all 0.2s;
+            width: 100%;
+        }
+        .opcion-btn:hover:not(:disabled) { border-color: var(--primario); background-color: #1e293b; }
+        
+        .opcion-btn.correcta-seleccionada { background-color: #064e3b !important; border-color: var(--exito) !important; color: #a7f3d0; }
+        .opcion-btn.incorrecta-seleccionada { background-color: #7f1d1d !important; border-color: var(--error) !important; color: #fca5a5; }
+        .opcion-btn.marcar-correcta { background-color: #064e3b !important; border-color: var(--exito) !important; }
+
+        .test-botones { display: flex; gap: 10px; }
+        .btn-secundario { background-color: #475569; }
+        .btn-cerrar-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--texto-secundario); font-size: 1.5rem; cursor: pointer; width: auto;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Evaluador Práctico Inteligente v5</h1>
+        <p style="color: var(--texto-secundario)">TICS - Módulo de Carga Masiva (100+ Preguntas de Golpe)</p>
+    </header>
+
+    <div class="contenedor">
+        <!-- Formulario Izquierdo -->
+        <div class="panel-formulario">
+            <h2>Añadir una Sola Pregunta</h2>
+            <form id="formulario-pregunta">
+                <div class="grupo-campo">
+                    <label>Asignatura destino</label>
+                    <select id="materia-select" onchange="limpiarMsgDuplicado()" required>
+                        <option value="m1">REALIDAD NACIONAL - [TRANSVERSAL REAL NAC] - C3</option>
+                        <option value="m2">SISTEMAS OPERATIVOS - [T104-01]-C1TICS-ENLINEA</option>
+                        <option value="m3">SISTEMAS DE BASES DE DATOS - [T104-02]-C1-TICS-ENLINEA</option>
+                        <option value="m4">METODOS NUMERICOS - [T104-04]-C1-TICS-ENLINEA</option>
+                        <option value="m5">INTERACCIÓN HUMANO-COMPUTADOR - [T104-05]-C1-TICS-ENLINEA</option>
+                        <option value="m6">COMUNICACIÓN DE DATOS - [T104-03] C1 TICS-ENLINEA</option>
+                    </select>
+                </div>
+                <div class="grupo-campo">
+                    <label>Enunciado de la Pregunta</label>
+                    <div class="fila-enunciado">
+                        <textarea id="input-pregunta" rows="2" placeholder="¿Qué es...?" oninput="limpiarMsgDuplicado()"></textarea>
+                        <button type="button" class="btn-verificar" onclick="presionarBotonVerificar()">🔍 Verificar<br>Duplicado</button>
+                    </div>
+                    <div id="msg-duplicado"></div>
+                </div>
+                
+                <div class="grupo-campo">
+                    <label>Opciones Disponibles (Infinitas)</label>
+                    <div class="contenedor-opciones-dinamicas" id="contenedor-opciones">
+                        <div class="opcion-input-wrapper">
+                            <input type="text" class="opcion-input" placeholder="Opción A" oninput="sincronizarSelectCorrecta()">
+                        </div>
+                        <div class="opcion-input-wrapper">
+                            <input type="text" class="opcion-input" placeholder="Opción B" oninput="sincronizarSelectCorrecta()">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-accion-secundaria" onclick="agregarCampoOpcion()">+ Añadir otra opción</button>
+                </div>
+
+                <div class="grupo-campo">
+                    <label style="color: var(--exito); font-weight: bold;">Señala la opción CORRECTA</label>
+                    <select id="select-correcta">
+                        <option value="" disabled selected>Escribe opciones arriba primero...</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-guardar-principal">Guardar Pregunta Unitaria</button>
+            </form>
+
+            <!-- SECCIÓN NUEVA: CARGA MASIVA -->
+            <div class="seccion-masiva">
+                <h2>Carga Masiva (Bloques Gigantes)</h2>
+                <div class="grupo-campo">
+                    <label>1. Elige Asignatura de Destino</label>
+                    <select id="materia-masiva-select">
+                        <option value="m1">REALIDAD NACIONAL</option>
+                        <option value="m2">SISTEMAS OPERATIVOS</option>
+                        <option value="m3">SISTEMAS DE BASES DE DATOS</option>
+                        <option value="m4">METODOS NUMERICOS</option>
+                        <option value="m5">INTERACCIÓN HUMANO-COMPUTADOR</option>
+                        <option value="m6">COMUNICACIÓN DE DATOS</option>
+                    </select>
+                </div>
+                <div class="grupo-campo">
+                    <label>2. Pega el bloque de preguntas en formato JSON</label>
+                    <textarea id="txt-bloque-masivo" rows="6" placeholder='[{"pregunta":"...", "opciones":["A","B"], "correcta":"A"}]'></textarea>
+                </div>
+                <button type="button" class="btn-guardar-principal btn-masivo" onclick="procesarCargaMasiva()">🚀 Inyectar Bloque de Preguntas</button>
+            </div>
+        </div>
+
+        <!-- Acordeón de Materias Derecho -->
+        <div class="panel-materias">
+            <div class="materia-card" id="card-m1">
+                <div class="materia-header" onclick="chequearClick(event, 'm1')">
+                    <div class="materia-titulo"><h3>REALIDAD NACIONAL</h3><span>[TRANSVERSAL REAL NAC] - C3</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m1')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m1">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m1"></div>
+            </div>
+
+            <div class="materia-card" id="card-m2">
+                <div class="materia-header" onclick="chequearClick(event, 'm2')">
+                    <div class="materia-titulo"><h3>SISTEMAS OPERATIVOS</h3><span>[T104-01]-C1TICS-ENLINEA</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m2')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m2">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m2"></div>
+            </div>
+
+            <div class="materia-card" id="card-m3">
+                <div class="materia-header" onclick="chequearClick(event, 'm3')">
+                    <div class="materia-titulo"><h3>SISTEMAS DE BASES DE DATOS</h3><span>[T104-02]-C1-TICS-ENLINEA</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m3')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m3">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m3"></div>
+            </div>
+
+            <div class="materia-card" id="card-m4">
+                <div class="materia-header" onclick="chequearClick(event, 'm4')">
+                    <div class="materia-titulo"><h3>METODOS NUMERICOS</h3><span>[T104-04]-C1-TICS-ENLINEA</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m4')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m4">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m4"></div>
+            </div>
+
+            <div class="materia-card" id="card-m5">
+                <div class="materia-header" onclick="chequearClick(event, 'm5')">
+                    <div class="materia-titulo"><h3>INTERACCIÓN HUMANO-COMPUTADOR</h3><span>[T104-05]-C1-TICS-ENLINEA</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m5')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m5">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m5"></div>
+            </div>
+
+            <div class="materia-card" id="card-m6">
+                <div class="materia-header" onclick="chequearClick(event, 'm6')">
+                    <div class="materia-titulo"><h3>COMUNICACIÓN DE DATOS</h3><span>[T104-03] C1 TICS-ENLINEA</span></div>
+                    <div class="header-derecha"><button class="btn-test-materia" onclick="abrirTest('m6')">Iniciar Test (Máx 20)</button><span class="contador-preguntas" id="badge-m6">0</span></div>
+                </div>
+                <div class="materia-contenido" id="contenido-m6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INTERACTIVO DE EXAMEN -->
+    <div class="modal-test" id="modalTest">
+        <div class="modal-contenido">
+            <button class="btn-cerrar-modal" onclick="cerrarTest()">×</button>
+            <div class="modal-header">
+                <div>
+                    <h4 id="test-materia-nombre">Test</h4>
+                    <p id="test-progreso">Pregunta 0 de 0</p>
+                </div>
+                <div style="text-align: right; font-weight: bold; color: var(--exito);" id="test-score">Aciertos: 0/0</div>
+            </div>
+            
+            <div class="test-pregunta" id="test-pregunta-texto">Cargando...</div>
+            <div class="opciones-container" id="test-opciones-block"></div>
+
+            <div class="test-botones">
+                <button id="btn-siguiente" class="btn-secundario" onclick="siguientePregunta()" style="display:none;">Siguiente Pregunta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bancoPreguntas = JSON.parse(localStorage.getItem('bancoInfinitasOpts')) || {
+            m1: [], m2: [], m3: [], m4: [], m5: [], m6: []
+        };
+
+        const nombresMaterias = {
+            m1: "Realidad Nacional", m2: "Sistemas Operativos", m3: "Sistemas de Bases de Datos",
+            m4: "Métodos Numéricos", m5: "Interacción Humano-Computador", m6: "Comunicación de Datos"
+        };
+
+        let poolTest = [];
+        let indiceTest = 0;
+        let aciertos = 0;
+        let respondido = false;
+
+        function chequearClick(event, id) {
+            if (event.target.tagName !== 'BUTTON') {
+                document.getElementById('contenido-' + id).classList.toggle('activo');
+            }
+        }
+
+        function verificarExistePregunta(materiaId, textoPregunta) {
+            if(!textoPregunta.trim()) return null;
+            const preguntaLimpia = textoPregunta.trim().toLowerCase();
+            return bancoPreguntas[materiaId].some(p => p.pregunta.trim().toLowerCase() === preguntaLimpia);
+        }
+
+        function presionarBotonVerificar() {
+            const mat = document.getElementById('materia-select').value;
+            const texto = document.getElementById('input-pregunta').value;
+            const msgBox = document.getElementById('msg-duplicado');
+
+            if(!texto.trim()) {
+                msgBox.style.display = "block";
+                msgBox.style.color = "var(--advertencia)";
+                msgBox.innerText = "Por favor, escribe un enunciado primero.";
+                return;
+            }
+
+            const existe = verificarExistePregunta(mat, texto);
+
+            msgBox.style.display = "block";
+            if(existe) {
+                msgBox.style.color = "var(--error)";
+                msgBox.innerText = "⚠️ ¡Pregunta repetida! Ya existe en esta materia.";
+            } else {
+                msgBox.style.color = "var(--exito)";
+                msgBox.innerText = "✅ No se encuentra otra igual. ¡Puedes agregarla!";
+            }
+        }
+
+        function limpiarMsgDuplicado() {
+            document.getElementById('msg-duplicado').style.display = "none";
+            document.getElementById('msg-duplicado').innerText = "";
+        }
+
+        // CONTROL DE CARGA MASIVA
+        function procesarCargaMasiva() {
+            const mat = document.getElementById('materia-masiva-select').value;
+            const rawData = document.getElementById('txt-bloque-masivo').value.trim();
+
+            if (!rawData) {
+                alert("Por favor, pega el bloque de texto JSON.");
+                return;
+            }
+
+            try {
+                const listaNuevas = JSON.parse(rawData);
+                
+                if (!Array.isArray(listaNuevas)) {
+                    alert("El formato debe ser un Array de preguntas [ {...}, {...} ]");
+                    return;
+                }
+
+                let ingresadas = 0;
+                let duplicadasOmitidas = 0;
+
+                listaNuevas.forEach(item => {
+                    // Validar que el item tenga los campos mínimos requeridos
+                    if (item.pregunta && item.opciones && item.correcta) {
+                        
+                        // Protección Anti-duplicados automática en la carga masiva
+                        if (!verificarExistePregunta(mat, item.pregunta)) {
+                            bancoPreguntas[mat].push({
+                                id: Date.now() + Math.random(), // id único preciso
+                                pregunta: item.pregunta.trim(),
+                                opciones: item.opciones.map(o => o.trim()),
+                                correcta: item.correcta.trim()
+                            });
+                            ingresadas++;
+                        } else {
+                            duplicadasOmitidas++;
+                        }
+                    }
+                });
+
+                localStorage.setItem('bancoInfinitasOpts', JSON.stringify(bancoPreguntas));
+                actualizarInterfaz();
+                
+                document.getElementById('txt-bloque-masivo').value = '';
+                alert(`¡Proceso completado!\n✅ Preguntas agregadas con éxito: ${ingresadas}\n⚠️ Omitidas por estar repetidas: ${duplicadasOmitidas}`);
+                
+                document.getElementById('contenido-' + mat).classList.add('activo');
+
+            } catch (error) {
+                alert("Error de lectura JSON. Asegúrate de que las comillas y comas estén perfectamente cerradas.");
+                console.error(error);
+            }
+        }
+
+        function agregarCampoOpcion() {
+            const contenedor = document.getElementById('contenedor-opciones');
+            const nuevoWrapper = document.createElement('div');
+            nuevoWrapper.className = 'opcion-input-wrapper';
+            nuevoWrapper.innerHTML = `
+                <input type="text" class="opcion-input" placeholder="Siguiente opción..." oninput="sincronizarSelectCorrecta()" required>
+                <button type="button" class="btn-mini-eliminar" onclick="eliminarCampoOpcion(this)">×</button>
+            `;
+            contenedor.appendChild(nuevoWrapper);
+            sincronizarSelectCorrecta();
+            contenedor.scrollTop = contenedor.scrollHeight;
+        }
+
+        function eliminarCampoOpcion(boton) {
+            boton.parentElement.remove();
+            sincronizarSelectCorrecta();
+        }
+
+        function sincronizarSelectCorrecta() {
+            const select = document.getElementById('select-correcta');
+            const inputs = document.querySelectorAll('.opcion-input');
+            const valorSeleccionadoPrevio = select.value;
+
+            select.innerHTML = '';
+            let agregados = 0;
+            
+            inputs.forEach(input => {
+                const texto = input.value.trim();
+                if(texto !== "") {
+                    const opt = document.createElement('option');
+                    opt.value = texto;
+                    opt.innerText = texto;
+                    select.appendChild(opt);
+                    agregados++;
+                }
+            });
+
+            if(agregados === 0) {
+                select.innerHTML = '<option value="" disabled selected>Escribe opciones arriba primero...</option>';
+            } else {
+                select.value = valorSeleccionadoPrevio;
+            }
+        }
+
+        // GUARDADO INDIVIDUAL
+        document.getElementById('formulario-pregunta').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mat = document.getElementById('materia-select').value;
+            const textoPregunta = document.getElementById('input-pregunta').value.trim();
+            const selectCorrecta = document.getElementById('select-correcta').value;
+
+            if(!textoPregunta) {
+                alert("Escribe una pregunta.");
+                return;
+            }
+
+            if (verificarExistePregunta(mat, textoPregunta)) {
+                alert("Error: Esta pregunta ya está registrada.");
+                presionarBotonVerificar();
+                return;
+            }
+
+            const inputsOpciones = document.querySelectorAll('.opcion-input');
+            let arrayOpciones = [];
+            inputsOpciones.forEach(input => {
+                const val = input.value.trim();
+                if(val) arrayOpciones.push(val);
+            });
+
+            if(arrayOpciones.length < 2) {
+                alert("Por favor escribe al menos 2 opciones.");
+                return;
+            }
+
+            const nueva = {
+                id: Date.now(),
+                pregunta: textoPregunta,
+                opciones: arrayOpciones,
+                correcta: selectCorrecta
+            };
+
+            bancoPreguntas[mat].push(nueva);
+            localStorage.setItem('bancoInfinitasOpts', JSON.stringify(bancoPreguntas));
+            
+            document.getElementById('input-pregunta').value = '';
+            document.getElementById('contenedor-opciones').innerHTML = `
+                <div class="opcion-input-wrapper"><input type="text" class="opcion-input" placeholder="Opción A" oninput="sincronizarSelectCorrecta()" required></div>
+                <div class="opcion-input-wrapper"><input type="text" class="opcion-input" placeholder="Opción B" oninput="sincronizarSelectCorrecta()" required></div>
+            `;
+            document.getElementById('select-correcta').innerHTML = '<option value="" disabled selected>Escribe opciones arriba primero...</option>';
+            limpiarMsgDuplicado();
+
+            actualizarInterfaz();
+            document.getElementById('contenido-' + mat).classList.add('activo');
+        });
+
+        function eliminarPregunta(mat, id) {
+            if(confirm('¿Eliminar pregunta?')) {
+                bancoPreguntas[mat] = bancoPreguntas[mat].filter(p => p.id !== id);
+                localStorage.setItem('bancoInfinitasOpts', JSON.stringify(bancoPreguntas));
+                actualizarInterfaz();
+            }
+        }
+
+        function actualizarInterfaz() {
+            Object.keys(bancoPreguntas).forEach(id => {
+                const contenedor = document.getElementById('contenido-' + id);
+                const badge = document.getElementById('badge-' + id);
+                const lista = bancoPreguntas[id];
+
+                badge.innerText = lista.length;
+                contenedor.innerHTML = '';
+
+                if(lista.length === 0) {
+                    contenedor.innerHTML = '<p class="sin-preguntas">Sin preguntas guardadas.</p>';
+                } else {
+                    lista.forEach((p, index) => {
+                        let htmlOpciones = '';
+                        p.opciones.forEach(o => {
+                            const esCorrecta = (o === p.correcta);
+                            htmlOpciones += `<div class="respuesta-lista ${esCorrecta ? 'correcta':'incorrecta'}">${esCorrecta ? '✓' : '✗'} ${escapeHTML(o)}</div>`;
+                        });
+
+                        contenedor.innerHTML += `
+                            <div class="pregunta-item">
+                                <button class="btn-eliminar" onclick="eliminarPregunta('${id}', ${p.id})">Borrar</button>
+                                <div style="font-weight:600; color:#e2e8f0; margin-bottom: 5px;">${index+1}. ${escapeHTML(p.pregunta)}</div>
+                                ${htmlOpciones}
+                            </div>
+                        `;
+                    });
+                }
+            });
+        }
+
+        function abrirTest(materiaId) {
+            const disponibles = bancoPreguntas[materiaId];
+            if(disponibles.length === 0) {
+                alert("Agrega preguntas primero para evaluar esta materia.");
+                return;
+            }
+
+            let barajadas = [...disponibles].sort(() => Math.random() - 0.5);
+            poolTest = barajadas.slice(0, 20);
+            
+            indiceTest = 0;
+            aciertos = 0;
+            
+            document.getElementById('test-materia-nombre').innerText = nombresMaterias[materiaId];
+            document.getElementById('modalTest').style.display = 'flex';
+            
+            presentarPregunta();
+        }
+
+        function presentarPregunta() {
+            respondido = false;
+            document.getElementById('btn-siguiente').style.display = 'none';
+            
+            const p = poolTest[indiceTest];
+            
+            document.getElementById('test-progreso').innerText = `Pregunta ${indiceTest + 1} de ${poolTest.length}`;
+            document.getElementById('test-score').innerText = `Aciertos: ${aciertos}/${indiceTest}`;
+            document.getElementById('test-pregunta-texto').innerText = p.pregunta;
+
+            const opcionesMezcladas = [...p.opciones].sort(() => Math.random() - 0.5);
+
+            const blockOpciones = document.getElementById('test-opciones-block');
+            blockOpciones.innerHTML = '';
+
+            opcionesMezcladas.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'opcion-btn';
+                btn.innerText = o;
+                
+                const esCorrecta = (o === p.correcta);
+                btn.onclick = () => verificarRespuesta(btn, esCorrecta);
+                blockOpciones.appendChild(btn);
+            });
+        }
+
+        function verificarRespuesta(btnSeleccionado, esCorrecta) {
+            if(respondido) return;
+            respondido = true;
+
+            const botones = document.querySelectorAll('.opcion-btn');
+            const preguntaActual = poolTest[indiceTest];
+            
+            if(esCorrecta) {
+                btnSeleccionado.classList.add('correcta-seleccionada');
+                aciertos++;
+            } else {
+                btnSeleccionado.classList.add('incorrecta-seleccionada');
+                botones.forEach(b => {
+                    if(b.innerText === preguntaActual.correcta) {
+                        b.classList.add('marcar-correcta');
+                    }
+                });
+            }
+
+            botones.forEach(b => b.disabled = true);
+            
+            document.getElementById('test-score').innerText = `Aciertos: ${aciertos}/${indiceTest + 1}`;
+            document.getElementById('btn-siguiente').style.display = 'block';
+        }
+
+        function siguientePregunta() {
+            indiceTest++;
+            if(indiceTest < poolTest.length) {
+                presentarPregunta();
+            } else {
+                alert(`¡Test finalizado!\nTu puntuación final es: ${aciertos} correctas de ${poolTest.length} preguntas.`);
+                cerrarTest();
+            }
+        }
+
+        function cerrarTest() {
+            document.getElementById('modalTest').style.display = 'none';
+        }
+
+        function escapeHTML(text) {
+            return text
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        actualizarInterfaz();
+    </script>
+</body>
+</html>
